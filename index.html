@@ -18,9 +18,9 @@
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
+      --c-n: #a855f7;   /* ดึก */
       --c-m: #38bdf8;   /* เช้า */
       --c-a: #f59e0b;   /* บ่าย */
-      --c-n: #a855f7;   /* ดึก */
       --c-ot: #22c55e;  /* OT */
       --c-off: #64748b; /* OFF */
     }
@@ -90,9 +90,9 @@
       border-radius: 4px;
       color: #0f172a;
     }
+    .dot.ด { background: var(--c-n); color: #fff; }
     .dot.ช { background: var(--c-m); }
     .dot.บ { background: var(--c-a); }
-    .dot.ด { background: var(--c-n); color: #fff; }
     .dot.OT { background: var(--c-ot); }
     .dot.OFF { background: var(--c-off); color: #fff; }
 
@@ -133,9 +133,9 @@
       font-weight: 700;
       cursor: pointer;
     }
+    .pick-btn.active.ด { background: var(--c-n); color: #fff; border-color: var(--c-n); }
     .pick-btn.active.ช { background: var(--c-m); color: #082f49; border-color: var(--c-m); }
     .pick-btn.active.บ { background: var(--c-a); color: #082f49; border-color: var(--c-a); }
-    .pick-btn.active.ด { background: var(--c-n); color: #fff; border-color: var(--c-n); }
     .pick-btn.active.OT { background: var(--c-ot); color: #082f49; border-color: var(--c-ot); }
     .pick-btn.active.OFF { background: var(--c-off); color: #fff; border-color: var(--c-off); }
 
@@ -190,9 +190,9 @@
     </div>
 
     <div class="shift-picker">
+      <button class="pick-btn ด" onclick="toggleShift('ด')">ด<br><small style="font-weight:400;font-size:0.7rem;">ดึก</small></button>
       <button class="pick-btn ช" onclick="toggleShift('ช')">ช<br><small style="font-weight:400;font-size:0.7rem;">เช้า</small></button>
       <button class="pick-btn บ" onclick="toggleShift('บ')">บ<br><small style="font-weight:400;font-size:0.7rem;">บ่าย</small></button>
-      <button class="pick-btn ด" onclick="toggleShift('ด')">ด<br><small style="font-weight:400;font-size:0.7rem;">ดึก</small></button>
       <button class="pick-btn OT" onclick="toggleShift('OT')">OT<br><small style="font-weight:400;font-size:0.7rem;">เสริม</small></button>
       <button class="pick-btn OFF" onclick="toggleShift('OFF')">OFF<br><small style="font-weight:400;font-size:0.7rem;">หยุด</small></button>
     </div>
@@ -215,7 +215,7 @@
       'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
       'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
     ];
-    const SHIFT_ORDER = ['ช', 'บ', 'ด', 'OT', 'OFF'];
+    const SHIFT_ORDER = ['ด', 'ช', 'บ', 'OT', 'OFF'];
 
     function formatDate(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -308,7 +308,7 @@
       const firstDay = new Date(viewYear, viewMonth, 1).getDay();
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
-      let counts = { 'ช': 0, 'บ': 0, 'ด': 0, 'OT': 0, 'OFF': 0 };
+      let counts = { 'ด': 0, 'ช': 0, 'บ': 0, 'OT': 0, 'OFF': 0 };
       let html = '';
 
       for (let i = 0; i < firstDay; i++) {
@@ -337,9 +337,9 @@
       document.getElementById('calDays').innerHTML = html;
 
       document.getElementById('summaryBar').innerHTML = `
+        <div class="sum-box"><span class="sum-num" style="color:var(--c-n)">${counts['ด']}</span>ดึก</div>
         <div class="sum-box"><span class="sum-num" style="color:var(--c-m)">${counts['ช']}</span>เช้า</div>
         <div class="sum-box"><span class="sum-num" style="color:var(--c-a)">${counts['บ']}</span>บ่าย</div>
-        <div class="sum-box"><span class="sum-num" style="color:var(--c-n)">${counts['ด']}</span>ดึก</div>
         <div class="sum-box"><span class="sum-num" style="color:var(--c-ot)">${counts['OT']}</span>OT</div>
         <div class="sum-box"><span class="sum-num" style="color:var(--c-off)">${counts['OFF']}</span>หยุด</div>
       `;
