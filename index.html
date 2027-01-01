@@ -6,6 +6,10 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
   <title>ตารางเวรพยาบาล</title>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0f172a" />
+  <link rel="apple-touch-icon" href="icon.png" />
+  <meta name="apple-mobile-web-app-title" content="ตารางเวร" />
   <style>
     :root {
       --bg: #0f172a;
@@ -199,7 +203,6 @@
 
   <script>
     const STORAGE_KEY = 'nurse_shift_calendar_v1';
-    // โครงสร้าง: { "2027-01-02": { shifts: ["ช", "บ"], note: "..." } }
     let schedule = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 
     const today = new Date();
@@ -245,7 +248,6 @@
       if (idx > -1) {
         list.splice(idx, 1);
       } else {
-        // ถ้ากด OFF ให้ล้างเวรอื่นออก ถ้ากดเวรอื่นให้เอา OFF ออก
         if (code === 'OFF') {
           schedule[selectedDate].shifts = ['OFF'];
         } else {
@@ -255,10 +257,8 @@
         }
       }
 
-      // เรียงลำดับเวรให้สวยงาม
       schedule[selectedDate].shifts.sort((a, b) => SHIFT_ORDER.indexOf(a) - SHIFT_ORDER.indexOf(b));
 
-      // ถ้าว่างทั้งเวรและโน้ต ให้ลบ key ทิ้ง
       if (!schedule[selectedDate].shifts.length && !schedule[selectedDate].note) {
         delete schedule[selectedDate];
       }
@@ -336,7 +336,6 @@
       }
       document.getElementById('calDays').innerHTML = html;
 
-      // อัปเดตแถบสรุปทั้งเดือน
       document.getElementById('summaryBar').innerHTML = `
         <div class="sum-box"><span class="sum-num" style="color:var(--c-m)">${counts['ช']}</span>เช้า</div>
         <div class="sum-box"><span class="sum-num" style="color:var(--c-a)">${counts['บ']}</span>บ่าย</div>
@@ -345,7 +344,6 @@
         <div class="sum-box"><span class="sum-num" style="color:var(--c-off)">${counts['OFF']}</span>หยุด</div>
       `;
 
-      // อัปเดตกล่องวันที่เลือก
       const [y, m, day] = selectedDate.split('-');
       document.getElementById('selectedTitle').textContent = `วันที่ ${Number(day)} ${TH_MONTHS[Number(m) - 1]} ${Number(y) + 543}`;
 
