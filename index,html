@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>ลงเวลาพยาบาล</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --in: #22c55e;
+      --out: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body {
+      margin: 0;
+      padding: 16px;
+      background: var(--bg);
+      color: var(--text);
+      max-width: 480px;
+      margin-inline: auto;
+    }
+    h1 { font-size: 1.35rem; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .clock { font-size: 2.4rem; font-weight: 800; text-align: center; letter-spacing: 1px; margin: 4px 0; }
+    .date-text { text-align: center; color: var(--muted); font-size: 0.9rem; margin-bottom: 12px; }
+    .shifts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .shift-btn {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .shift-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .btn-main {
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+    }
+    .btn-in { background: var(--in); }
+    .btn-out { background: var(--out); }
+    .btn-sub {
+      background: #334155;
+      color: var(--text);
+      border: none;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    input[type="month"] {
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.9rem;
+    }
+    .between { display: flex; justify-content: space-between; align-items: center; }
+    .muted { color: var(--muted); font-size: 0.85rem; }
+    .log-item {
+      border-top: 1px solid var(--border);
+      padding: 10px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .log-item:first-child { border-top: none; }
+    .badge {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      margin-right: 6px;
+    }
+    .del-btn { background: transparent; border: none; color: var(--out); font-size: 0.85rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <h1>
+    <span>🩺 ลงเวลาพยาบาล</span>
+    <button class="btn-sub" onclick="exportCSV()">📥 Export CSV</button>
+  </h1>
+
+  <!-- นาฬิกา + ปุ่มลงเวลา -->
+  <div class="card">
+    <div id="clock" class="clock">00:00:00</div>
+    <div id="todayDate" class="date-text">-</div>
+
+    <div class="shifts">
+      <button class="shift-btn active" onclick="selectShift('เช้า', this)">เช้า (ช)</button>
+      <button class="shift-btn" onclick="selectShift('บ่าย', this)">บ่าย (บ)</button>
+      <button class="shift-btn" onclick="selectShift('ดึก', this)">ดึก (ด)</button>
+      <button class="shift-btn" onclick="selectShift('OT', this)">OT</button>
+    </div>
+
+    <div class="actions">
+      <button class="btn-main btn-in" onclick="stamp('เข้างาน')">🟢 เข้างาน</button>
+      <button class="btn-main btn-out" onclick="stamp('ออกงาน')">🔴 ออกงาน</button>
+    </div>
+  </div>
+
+  <!-- สรุปรายเดือน -->
+  <div class="card">
+    <div class="between" style="margin-bottom:8px;">
+      <strong>ประวัติลงเวลา</strong>
+      <input id="monthFilter" type="month" onchange="render()" />
+    </div>
+    <div id="summaryText" class="muted" style="margin-bottom:8px;"></div>
+    <div id="logList"></div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'nurse_time_logs';
+    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
+    let currentShift = 'เช้า';
+
+    // ตั้งเดือนเริ่มต้น
+    const nowInit = new Date();
+    document.getElementById('monthFilter').value =
+      `${nowInit.getFullYear()}-${String(nowInit.getMonth() + 1).padStart(2, '0')}`;
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById('clock').textContent = now.toLocaleTimeString('th-TH', { hour12: false });
+      document.getElementById('todayDate').textContent = now.toLocaleDateString('th-TH', {
+        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+      });
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function selectShift(shift, el) {
+      currentShift = shift;
+      document.querySelectorAll('.shift-btn').forEach(b => b.classList.remove('active'));
+      el.classList.add('active');
+    }
+
+    function stamp(type) {
+      const now = new Date();
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      const timeStr = now.toLocaleTimeString('th-TH', { hour12: false, hour: '2-digit', minute: '2-digit' });
+
+      logs.unshift({
+        id: Date.now(),
+        date: dateStr,
+        time: timeStr,
+        shift: currentShift,
+        type: type
+      });
+
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      render();
+    }
+
+    function deleteLog(id) {
+      if (!confirm('ลบรายการนี้ใช่ไหม?')) return;
+      logs = logs.filter(l => l.id !== id);
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
+      render();
+    }
+
+    function exportCSV() {
+      const header = ['วันที่', 'เวลา', 'เวร', 'สถานะ'];
+      const rows = logs.map(l => [l.date, l.time, l.shift, l.type]);
+      const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `ลงเวลาพยาบาล_${document.getElementById('monthFilter').value}.csv`;
+      a.click();
+    }
+
+    function render() {
+      const month = document.getElementById('monthFilter').value;
+      const filtered = logs.filter(l => (l.date || '').startsWith(month));
+
+      const inCount = filtered.filter(l => l.type === 'เข้างาน').length;
+      const outCount = filtered.filter(l => l.type === 'ออกงาน').length;
+      document.getElementById('summaryText').textContent =
+        `ทั้งหมด ${filtered.length} ครั้ง (เข้างาน ${inCount} • ออกงาน ${outCount})`;
+
+      const list = document.getElementById('logList');
+      if (!filtered.length) {
+        list.innerHTML = `<div class="muted" style="text-align:center;padding:16px 0;">ยังไม่มีการลงเวลาในเดือนนี้</div>`;
+        return;
+      }
+
+      list.innerHTML = filtered.map(l => `
+        <div class="log-item">
+          <div>
+            <div>
+              <span class="badge" style="color:${l.type === 'เข้างาน' ? '#4ade80' : '#f87171'};">${l.type}</span>
+              <strong>เวร${l.shift}</strong>
+            </div>
+            <div class="muted" style="margin-top:4px;">${l.date} เวลา ${l.time} น.</div>
+          </div>
+          <button class="del-btn" onclick="deleteLog(${l.id})">ลบ</button>
+        </div>
+      `).join('');
+    }
+
+    render();
+  </script>
+</body>
+</html>
