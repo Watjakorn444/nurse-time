@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>ลงเวลาพยาบาล</title>
+  <title>ตารางเวรพยาบาล</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -13,13 +13,12 @@
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --in: #22c55e;
-      --out: #ef4444;
       --accent: #38bdf8;
-      --c-m: #38bdf8; /* เช้า */
-      --c-a: #f59e0b; /* บ่าย */
-      --c-n: #a855f7; /* ดึก */
-      --c-ot: #22c55e; /* OT */
+      --c-m: #38bdf8;   /* เช้า */
+      --c-a: #f59e0b;   /* บ่าย */
+      --c-n: #a855f7;   /* ดึก */
+      --c-ot: #22c55e;  /* OT */
+      --c-off: #64748b; /* OFF */
     }
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body {
@@ -30,7 +29,7 @@
       max-width: 480px;
       margin-inline: auto;
     }
-    h1 { font-size: 1.25rem; margin: 0 0 10px; display: flex; justify-content: space-between; align-items: center; }
+    h1 { font-size: 1.25rem; margin: 0 0 12px; display: flex; justify-content: space-between; align-items: center; }
     .card {
       background: var(--card);
       border: 1px solid var(--border);
@@ -38,32 +37,6 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .clock { font-size: 2.1rem; font-weight: 800; text-align: center; letter-spacing: 1px; }
-    .date-text { text-align: center; color: var(--muted); font-size: 0.85rem; margin-bottom: 10px; }
-    .shifts { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px; }
-    .shift-btn {
-      background: #0f172a;
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px 4px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-    .shift-btn.active { background: var(--accent); color: #082f49; border-color: var(--accent); }
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn-main {
-      border: none;
-      border-radius: 12px;
-      padding: 12px;
-      font-size: 1rem;
-      font-weight: 700;
-      color: #fff;
-      cursor: pointer;
-    }
-    .btn-in { background: var(--in); }
-    .btn-out { background: var(--out); }
     .btn-sub {
       background: #334155;
       color: var(--text);
@@ -81,19 +54,19 @@
       align-items: center;
       margin-bottom: 10px;
     }
-    .cal-title { font-weight: 700; font-size: 1rem; }
+    .cal-title { font-weight: 700; font-size: 1.05rem; }
     .cal-grid {
       display: grid;
       grid-template-columns: repeat(7, 1fr);
       gap: 4px;
       text-align: center;
     }
-    .cal-dow { font-size: 0.75rem; color: var(--muted); padding-bottom: 4px; }
+    .cal-dow { font-size: 0.75rem; color: var(--muted); padding-bottom: 6px; }
     .cal-day {
       background: #0f172a;
-      border: 1px solid transparent;
+      border: 1.5px solid transparent;
       border-radius: 10px;
-      min-height: 46px;
+      min-height: 52px;
       padding: 4px 2px;
       cursor: pointer;
       display: flex;
@@ -105,7 +78,7 @@
     .cal-day.today { border-color: var(--accent); }
     .cal-day.selected { background: #334155; border-color: #f8fafc; }
     .day-num { font-size: 0.85rem; font-weight: 600; }
-    .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 3px; }
+    .dots { display: flex; flex-wrap: wrap; justify-content: center; gap: 2px; margin-top: 4px; }
     .dot {
       font-size: 0.62rem;
       font-weight: 700;
@@ -113,68 +86,74 @@
       border-radius: 4px;
       color: #0f172a;
     }
-    .dot.เช้า { background: var(--c-m); }
-    .dot.บ่าย { background: var(--c-a); }
-    .dot.ดึก { background: var(--c-n); color: #fff; }
+    .dot.ช { background: var(--c-m); }
+    .dot.บ { background: var(--c-a); }
+    .dot.ด { background: var(--c-n); color: #fff; }
     .dot.OT { background: var(--c-ot); }
+    .dot.OFF { background: var(--c-off); color: #fff; }
 
+    /* แถบสรุปทั้งเดือน */
     .summary-bar {
-      display: flex;
-      justify-content: space-around;
-      margin-top: 10px;
-      padding-top: 8px;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-top: 12px;
+      padding-top: 10px;
       border-top: 1px solid var(--border);
-      font-size: 0.8rem;
+      text-align: center;
+      font-size: 0.78rem;
       color: var(--muted);
     }
-    .summary-bar strong { color: var(--text); }
-
-    .log-item {
-      border-top: 1px solid var(--border);
-      padding: 8px 0;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .log-item:first-child { border-top: none; }
-    .badge {
-      display: inline-block;
-      padding: 2px 7px;
-      border-radius: 999px;
-      font-size: 0.75rem;
-      font-weight: 700;
+    .sum-box {
       background: #0f172a;
-      border: 1px solid var(--border);
-      margin-right: 6px;
+      border-radius: 8px;
+      padding: 6px 2px;
     }
-    .del-btn { background: transparent; border: none; color: var(--out); font-size: 0.8rem; cursor: pointer; }
-    .muted { color: var(--muted); font-size: 0.85rem; }
+    .sum-num { font-size: 1.1rem; font-weight: 800; color: var(--text); display: block; }
+
+    /* ส่วนเลือกเวรของวันที่แตะ */
+    .selected-title { font-weight: 700; font-size: 1rem; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; }
+    .shift-picker {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .pick-btn {
+      background: #0f172a;
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 2px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pick-btn.active.ช { background: var(--c-m); color: #082f49; border-color: var(--c-m); }
+    .pick-btn.active.บ { background: var(--c-a); color: #082f49; border-color: var(--c-a); }
+    .pick-btn.active.ด { background: var(--c-n); color: #fff; border-color: var(--c-n); }
+    .pick-btn.active.OT { background: var(--c-ot); color: #082f49; border-color: var(--c-ot); }
+    .pick-btn.active.OFF { background: var(--c-off); color: #fff; border-color: var(--c-off); }
+
+    .note-input {
+      width: 100%;
+      background: #0f172a;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      outline: none;
+    }
+    .muted { color: var(--muted); font-size: 0.8rem; margin-top: 6px; }
   </style>
 </head>
 <body>
 
   <h1>
-    <span>🩺 ลงเวลาพยาบาล</span>
+    <span>📅 ตารางเวรพยาบาล</span>
     <button class="btn-sub" onclick="exportCSV()">📥 Export CSV</button>
   </h1>
-
-  <!-- นาฬิกา + ปุ่มลงเวลา -->
-  <div class="card">
-    <div id="clock" class="clock">00:00:00</div>
-    <div id="todayDate" class="date-text">-</div>
-
-    <div class="shifts">
-      <button class="shift-btn active" onclick="selectShift('เช้า', this)">เช้า (ช)</button>
-      <button class="shift-btn" onclick="selectShift('บ่าย', this)">บ่าย (บ)</button>
-      <button class="shift-btn" onclick="selectShift('ดึก', this)">ดึก (ด)</button>
-      <button class="shift-btn" onclick="selectShift('OT', this)">OT</button>
-    </div>
-
-    <div class="actions">
-      <button class="btn-main btn-in" onclick="stamp('เข้างาน')">🟢 เข้างาน</button>
-      <button class="btn-main btn-out" onclick="stamp('ออกงาน')">🔴 ออกงาน</button>
-    </div>
-  </div>
 
   <!-- ปฏิทินรายเดือน -->
   <div class="card">
@@ -195,71 +174,52 @@
     </div>
     <div id="calDays" class="cal-grid"></div>
 
+    <!-- สรุปยอดเวรเดือนนี้ -->
     <div id="summaryBar" class="summary-bar"></div>
   </div>
 
-  <!-- รายละเอียดของวันที่เลือก -->
+  <!-- เลือกเวรสำหรับวันที่แตะ -->
   <div class="card">
-    <div style="margin-bottom:6px;">
-      <strong id="selectedTitle">รายการวันนี้</strong>
+    <div class="selected-title">
+      <span id="selectedTitle">วันที่ -</span>
+      <button class="btn-sub" onclick="clearDay()" style="color:#f87171;">ล้างวันนี้</button>
     </div>
-    <div id="logList"></div>
+
+    <div class="shift-picker">
+      <button class="pick-btn ช" onclick="toggleShift('ช')">ช<br><small style="font-weight:400;font-size:0.7rem;">เช้า</small></button>
+      <button class="pick-btn บ" onclick="toggleShift('บ')">บ<br><small style="font-weight:400;font-size:0.7rem;">บ่าย</small></button>
+      <button class="pick-btn ด" onclick="toggleShift('ด')">ด<br><small style="font-weight:400;font-size:0.7rem;">ดึก</small></button>
+      <button class="pick-btn OT" onclick="toggleShift('OT')">OT<br><small style="font-weight:400;font-size:0.7rem;">เสริม</small></button>
+      <button class="pick-btn OFF" onclick="toggleShift('OFF')">OFF<br><small style="font-weight:400;font-size:0.7rem;">หยุด</small></button>
+    </div>
+
+    <input id="noteInput" class="note-input" type="text" placeholder="โน้ตสั้นๆ เช่น แลกเวรกับพี่เอ / ขึ้นวอร์ด 2" oninput="saveNote()" />
+    <div class="muted">* แตะเลือกได้หลายเวรใน 1 วัน (บันทึกอัตโนมัติ)</div>
   </div>
 
   <script>
-    const STORAGE_KEY = 'nurse_time_logs';
-    let logs = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]');
-    let currentShift = 'เช้า';
+    const STORAGE_KEY = 'nurse_shift_calendar_v1';
+    // โครงสร้าง: { "2027-01-02": { shifts: ["ช", "บ"], note: "..." } }
+    let schedule = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
 
     const today = new Date();
     const todayStr = formatDate(today);
     let viewYear = today.getFullYear();
-    let viewMonth = today.getMonth(); // 0-11
+    let viewMonth = today.getMonth();
     let selectedDate = todayStr;
 
     const TH_MONTHS = [
       'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
       'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
     ];
-    const SHIFT_SHORT = { 'เช้า': 'ช', 'บ่าย': 'บ', 'ดึก': 'ด', 'OT': 'OT' };
+    const SHIFT_ORDER = ['ช', 'บ', 'ด', 'OT', 'OFF'];
 
     function formatDate(d) {
       return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
     }
 
-    function updateClock() {
-      const now = new Date();
-      document.getElementById('clock').textContent = now.toLocaleTimeString('th-TH', { hour12: false });
-      document.getElementById('todayDate').textContent = now.toLocaleDateString('th-TH', {
-        weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
-      });
-    }
-    setInterval(updateClock, 1000);
-    updateClock();
-
-    function selectShift(shift, el) {
-      currentShift = shift;
-      document.querySelectorAll('.shift-btn').forEach(b => b.classList.remove('active'));
-      el.classList.add('active');
-    }
-
-    function stamp(type) {
-      const now = new Date();
-      const dateStr = formatDate(now);
-      const timeStr = now.toLocaleTimeString('th-TH', { hour12: false, hour: '2-digit', minute: '2-digit' });
-
-      logs.unshift({
-        id: Date.now(),
-        date: dateStr,
-        time: timeStr,
-        shift: currentShift,
-        type: type
-      });
-
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-      viewYear = now.getFullYear();
-      viewMonth = now.getMonth();
-      selectedDate = dateStr;
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(schedule));
       render();
     }
 
@@ -275,21 +235,69 @@
       render();
     }
 
-    function deleteLog(id) {
-      if (!confirm('ลบรายการนี้ใช่ไหม?')) return;
-      logs = logs.filter(l => l.id !== id);
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(logs));
-      render();
+    function toggleShift(code) {
+      if (!schedule[selectedDate]) {
+        schedule[selectedDate] = { shifts: [], note: '' };
+      }
+      const list = schedule[selectedDate].shifts;
+      const idx = list.indexOf(code);
+
+      if (idx > -1) {
+        list.splice(idx, 1);
+      } else {
+        // ถ้ากด OFF ให้ล้างเวรอื่นออก ถ้ากดเวรอื่นให้เอา OFF ออก
+        if (code === 'OFF') {
+          schedule[selectedDate].shifts = ['OFF'];
+        } else {
+          const offIdx = list.indexOf('OFF');
+          if (offIdx > -1) list.splice(offIdx, 1);
+          list.push(code);
+        }
+      }
+
+      // เรียงลำดับเวรให้สวยงาม
+      schedule[selectedDate].shifts.sort((a, b) => SHIFT_ORDER.indexOf(a) - SHIFT_ORDER.indexOf(b));
+
+      // ถ้าว่างทั้งเวรและโน้ต ให้ลบ key ทิ้ง
+      if (!schedule[selectedDate].shifts.length && !schedule[selectedDate].note) {
+        delete schedule[selectedDate];
+      }
+      saveData();
+    }
+
+    function saveNote() {
+      const val = document.getElementById('noteInput').value;
+      if (!schedule[selectedDate]) {
+        if (!val) return;
+        schedule[selectedDate] = { shifts: [], note: val };
+      } else {
+        schedule[selectedDate].note = val;
+        if (!schedule[selectedDate].shifts.length && !val) {
+          delete schedule[selectedDate];
+        }
+      }
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(schedule));
+    }
+
+    function clearDay() {
+      if (!schedule[selectedDate]) return;
+      delete schedule[selectedDate];
+      saveData();
     }
 
     function exportCSV() {
-      const header = ['วันที่', 'เวลา', 'เวร', 'สถานะ'];
-      const rows = logs.map(l => [l.date, l.time, l.shift, l.type]);
+      const ymPrefix = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}`;
+      const header = ['วันที่', 'เวร', 'โน้ต'];
+      const rows = Object.keys(schedule)
+        .filter(d => d.startsWith(ymPrefix))
+        .sort()
+        .map(d => [d, `"${schedule[d].shifts.join(' + ')}"`, `"${schedule[d].note || ''}"`]);
+
       const csv = '\uFEFF' + [header.join(','), ...rows.map(r => r.join(','))].join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const a = document.createElement('a');
       a.href = URL.createObjectURL(blob);
-      a.download = `ลงเวลาพยาบาล_${viewYear}-${String(viewMonth + 1).padStart(2, '0')}.csv`;
+      a.download = `ตารางเวรพยาบาล_${ymPrefix}.csv`;
       a.click();
     }
 
@@ -300,20 +308,21 @@
       const firstDay = new Date(viewYear, viewMonth, 1).getDay();
       const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
 
+      let counts = { 'ช': 0, 'บ': 0, 'ด': 0, 'OT': 0, 'OFF': 0 };
       let html = '';
+
       for (let i = 0; i < firstDay; i++) {
         html += `<div class="cal-day empty"></div>`;
       }
 
-      const monthLogs = logs.filter(l => (l.date || '').startsWith(ymPrefix));
-
       for (let d = 1; d <= daysInMonth; d++) {
         const dStr = `${ymPrefix}-${String(d).padStart(2, '0')}`;
-        const dayLogs = monthLogs.filter(l => l.date === dStr);
-        // ดึงชื่อเวรที่ไม่ซ้ำในวันนั้นมาโชว์เป็นป้ายสี
-        const uniqueShifts = [...new Set(dayLogs.map(l => l.shift))];
-        const badges = uniqueShifts.map(s => `<span class="dot ${s}">${SHIFT_SHORT[s] || s}</span>`).join('');
+        const entry = schedule[dStr];
+        const shifts = entry ? entry.shifts : [];
 
+        shifts.forEach(s => { if (counts[s] !== undefined) counts[s]++; });
+
+        const badges = shifts.map(s => `<span class="dot ${s}">${s}</span>`).join('');
         const classes = ['cal-day'];
         if (dStr === todayStr) classes.push('today');
         if (dStr === selectedDate) classes.push('selected');
@@ -327,36 +336,26 @@
       }
       document.getElementById('calDays').innerHTML = html;
 
-      // สรุปจำนวนเวร (นับจากครั้งที่กด "เข้างาน")
-      const inLogs = monthLogs.filter(l => l.type === 'เข้างาน');
-      const countShift = s => inLogs.filter(l => l.shift === s).length;
+      // อัปเดตแถบสรุปทั้งเดือน
       document.getElementById('summaryBar').innerHTML = `
-        <span>ช: <strong>${countShift('เช้า')}</strong></span>
-        <span>บ: <strong>${countShift('บ่าย')}</strong></span>
-        <span>ด: <strong>${countShift('ดึก')}</strong></span>
-        <span>OT: <strong>${countShift('OT')}</strong></span>
+        <div class="sum-box"><span class="sum-num" style="color:var(--c-m)">${counts['ช']}</span>เช้า</div>
+        <div class="sum-box"><span class="sum-num" style="color:var(--c-a)">${counts['บ']}</span>บ่าย</div>
+        <div class="sum-box"><span class="sum-num" style="color:var(--c-n)">${counts['ด']}</span>ดึก</div>
+        <div class="sum-box"><span class="sum-num" style="color:var(--c-ot)">${counts['OT']}</span>OT</div>
+        <div class="sum-box"><span class="sum-num" style="color:var(--c-off)">${counts['OFF']}</span>หยุด</div>
       `;
 
-      // แสดงรายการของวันที่เลือก
-      document.getElementById('selectedTitle').textContent = `รายการวันที่ ${selectedDate}`;
-      const selectedLogs = logs.filter(l => l.date === selectedDate);
-      const list = document.getElementById('logList');
+      // อัปเดตกล่องวันที่เลือก
+      const [y, m, day] = selectedDate.split('-');
+      document.getElementById('selectedTitle').textContent = `วันที่ ${Number(day)} ${TH_MONTHS[Number(m) - 1]} ${Number(y) + 543}`;
 
-      if (!selectedLogs.length) {
-        list.innerHTML = `<div class="muted" style="text-align:center;padding:12px 0;">ยังไม่มีการลงเวลาในวันนี้</div>`;
-        return;
-      }
+      const activeShifts = schedule[selectedDate] ? schedule[selectedDate].shifts : [];
+      document.querySelectorAll('.pick-btn').forEach(btn => {
+        const code = SHIFT_ORDER.find(c => btn.classList.contains(c));
+        btn.classList.toggle('active', activeShifts.includes(code));
+      });
 
-      list.innerHTML = selectedLogs.map(l => `
-        <div class="log-item">
-          <div>
-            <span class="badge" style="color:${l.type === 'เข้างาน' ? '#4ade80' : '#f87171'};">${l.type}</span>
-            <strong>เวร${l.shift}</strong>
-            <span class="muted">เวลา ${l.time} น.</span>
-          </div>
-          <button class="del-btn" onclick="deleteLog(${l.id})">ลบ</button>
-        </div>
-      `).join('');
+      document.getElementById('noteInput').value = (schedule[selectedDate] && schedule[selectedDate].note) || '';
     }
 
     render();
